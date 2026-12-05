@@ -106,6 +106,7 @@ function doPost(e) {
   let body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
   if (body.type === 'avis') return json_(saveAvis_(body));
+  if (body.type === 'survey') return json_(saveSurvey_(body));
 
   const poll = findPoll_(String(body.poll || '').trim());
   if (!poll) return json_({ ok: false, error: 'unknown_poll' });
@@ -263,6 +264,170 @@ function saveAvis_(body) {
     lock.releaseLock();
   }
   return { ok: true };
+}
+
+// ---- Surveys: a click, then a few optional questions (sondage.html?p=<id>&c=<n>).
+// Each survey has its own tab, named like the survey. One row per click, with
+// the date and the answer; « Envoyer » fills in the rest of that row. No email,
+// no name: a random id made by the page ties a click to its « Envoyer ».
+// The codes must match the ones in data/merci.json.
+const SURVEYS = {
+  'decembre-2026': {
+    title: 'Newsletter sur papier (lettre du 6 décembre 2026)',
+    choices: { 1: 'Oui', 2: 'Peut-être', 3: 'Non' },
+    fields: [
+      { name: 'contenu', choix: [1], multi: true, label: '« Oui » : ce qu’elle aimerait trouver dans l’enveloppe', codes: {
+        page: 'Une jolie page d’écriture à remplir', newsletter: 'Ma newsletter sur papier, avec un petit mot', carte: 'Une carte à garder ou à offrir',
+        carteecriture: 'Une carte d’écriture à tirer', marquepage: 'Un marque-page', autre: 'Autre chose' } },
+      { name: 'contenu_autre', choix: [1], text: 200, label: '« Oui » : autre chose dans l’enveloppe' },
+      { name: 'rythme', choix: [1], label: '« Oui » : rythme', codes: { saison: 'Une par saison (4 par an)', '2mois': 'Une tous les deux mois', mois: 'Une par mois' } },
+      { name: 'prix', choix: [1], label: '« Oui » : prix, frais de port compris', codes: { '5-8': '5 à 8 €', '8-12': '8 à 12 €', '12-15': '12 à 15 €', '15+': 'Plus de 15 €' } },
+      { name: 'raisons', choix: [2], multi: true, label: '« Peut-être » : ce qui lui donnerait envie', codes: {
+        contenu: 'Savoir ce qu’il y aurait dans l’enveloppe', prix: 'Un prix qui me convient', arreter: 'Pouvoir arrêter quand je veux',
+        rythme: 'Qu’elle n’arrive pas trop souvent', offrir: 'Pouvoir l’offrir à quelqu’un', autre: 'Autre chose' } },
+      { name: 'raisons_autre', choix: [2], text: 200, label: '« Peut-être » : autre chose' },
+      { name: 'changer', choix: [3], label: '« Non » : ce qui la ferait changer d’avis', codes: {
+        rien: 'Rien, l’e-mail me va très bien', prix: 'Un prix plus doux', rythme: 'Qu’elle arrive moins souvent',
+        essai: 'Pouvoir l’essayer une fois avant', autre: 'Autre chose' } },
+      { name: 'changer_autre', choix: [3], text: 200, label: '« Non » : autre chose' },
+      { name: 'mot', choix: [1, 2], text: MAX_TEXT, label: 'Mot libre' },
+    ],
+  },
+};
+
+function surveyColumns_(s) {
+  return ['date', 'choix', 'envoyé'].concat(s.fields.map(f => f.name), ['vote id']);
+}
+
+// The survey's tab, created the first time it is needed. Answer columns are
+// plain text, so Sheets never turns a code like 5-8 into a date.
+function surveySheet_(id, s) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(id);
+  if (!sheet) {
+    sheet = ss.insertSheet(id);
+    addMissingColumns_(sheet, surveyColumns_(s));
+    const col = headerOf_(sheet);
+    s.fields.concat([{ name: 'vote id' }]).forEach(f => sheet.getRange(1, col[f.name] + 1, sheet.getMaxRows(), 1).setNumberFormat('@'));
+  }
+  return sheet;
+}
+
+// POST {type: 'survey', survey, choix, vid, envoye, answers}: a click (without
+// envoye) or « Envoyer » (envoye: true, with the answers given, maybe none).
+function saveSurvey_(body) {
+  const id = String(body.survey || '');
+  const s = Object.prototype.hasOwnProperty.call(SURVEYS, id) ? SURVEYS[id] : null;
+  if (!s) return { ok: false, error: 'unknown_poll' };
+  const choix = Number(body.choix);
+  if (!s.choices[choix]) return { ok: false, error: 'unknown_option' };
+  const vid = String(body.vid || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
+  if (!vid) return { ok: false, error: 'bad_request' };
+  const answers = body.answers && typeof body.answers === 'object' ? body.answers : {};
+
+  // Keep only known codes and the fields that belong to this answer.
+  const clean = {};
+  s.fields.forEach(f => {
+    if (f.choix.indexOf(choix) < 0) return;
+    const v = answers[f.name];
+    if (f.text) {
+      if (typeof v === 'string' && v.trim()) clean[f.name] = asText_(v.trim().slice(0, f.text));
+    } else if (f.multi) {
+      const picked = Array.isArray(v) ? v.map(String) : [];
+      const codes = Object.keys(f.codes).filter(c => picked.indexOf(c) >= 0);
+      if (codes.length) clean[f.name] = codes.join(', ');
+    } else if (typeof v === 'string' && Object.prototype.hasOwnProperty.call(f.codes, v)) {
+      clean[f.name] = v;
+    }
+  });
+  // A text in « Autre chose » means « autre » was chosen.
+  s.fields.forEach(f => {
+    const other = s.fields.find(g => g.name === f.name + '_autre');
+    if (!f.codes || !other || !clean[other.name]) return;
+    const list = clean[f.name] ? clean[f.name].split(', ') : [];
+    if (list.indexOf('autre') < 0) clean[f.name] = f.multi ? list.concat('autre').join(', ') : (clean[f.name] || 'autre');
+  });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = surveySheet_(id, s);
+    const col = headerOf_(sheet);
+    const width = sheet.getLastColumn();
+    const values = sheet.getDataRange().getValues();
+    let existing = -1;
+    for (let i = values.length - 1; i >= 1; i--) if (values[i][col['vote id']] === vid) { existing = i; break; }
+    const row = existing > 0 ? values[existing].slice() : new Array(width).fill('');
+    if (existing < 0) row[col['date']] = new Date();
+    row[col['choix']] = choix;
+    row[col['vote id']] = vid;
+    if (body.envoye === true) {
+      row[col['envoyé']] = new Date();
+      s.fields.forEach(f => { row[col[f.name]] = clean[f.name] || ''; });
+    }
+    if (existing > 0) sheet.getRange(existing + 1, 1, 1, width).setValues([row]);
+    else sheet.appendRow(row);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+// A "Sondages" menu in the Sheet, to make a survey's summary.
+function onOpen() {
+  const menu = SpreadsheetApp.getUi().createMenu('Sondages');
+  Object.keys(SURVEYS).forEach(id => menu.addItem('Résumé ' + id, 'resume_' + id.replace(/-/g, '_')));
+  menu.addToUi();
+}
+function resume_decembre_2026() { writeSummary_('decembre-2026'); }
+
+// Writes (or rewrites) the tab "<id> résumé": clicks per answer, the counts
+// for each question, then every free text. Run it again for fresh numbers.
+function writeSummary_(id) {
+  const s = SURVEYS[id];
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const data = ss.getSheetByName(id);
+  const col = data ? headerOf_(data) : {};
+  const rows = data ? data.getDataRange().getValues().slice(1) : [];
+  const sent = rows.filter(r => r[col['envoyé']] !== '' && r[col['envoyé']] !== null);
+  const out = [];
+  const add = (a, b, c) => out.push([a, b === undefined ? '' : b, c === undefined ? '' : c]);
+
+  add(s.title);
+  add('Mis à jour le ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy à HH:mm'));
+  add('');
+  add('Réponse dans l’e-mail', 'Clics', '« Envoyer »');
+  Object.keys(s.choices).forEach(n => add(s.choices[n],
+    rows.filter(r => Number(r[col['choix']]) === Number(n)).length,
+    sent.filter(r => Number(r[col['choix']]) === Number(n)).length));
+  add('Total', rows.length, sent.length);
+
+  s.fields.filter(f => f.codes).forEach(f => {
+    const who = sent.filter(r => f.choix.indexOf(Number(r[col['choix']])) >= 0);
+    add('');
+    add(f.label + (f.multi ? ' (plusieurs choix possibles)' : ''), 'Réponses', 'sur « Envoyer »');
+    Object.keys(f.codes).forEach(code => add(f.codes[code] + ' [' + code + ']',
+      who.filter(r => String(r[col[f.name]]).split(', ').indexOf(code) >= 0).length, who.length));
+    add('Sans réponse', who.filter(r => String(r[col[f.name]]) === '').length, who.length);
+  });
+
+  add('');
+  add('Textes libres', 'Réponse dans l’e-mail', 'Texte');
+  s.fields.filter(f => f.text).forEach(f => sent.forEach(r => {
+    const t = String(r[col[f.name]] || '');
+    if (t) add(f.label, s.choices[Number(r[col['choix']])] || '', t);
+  }));
+
+  const name = id + ' résumé';
+  const sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+  sheet.clear();
+  sheet.getRange(1, 1, out.length, 3).setValues(out.map(r => r.map(asText_))).setVerticalAlignment('top');
+  sheet.getRange(3 + 1, 1, out.length - 3, 3).setWrap(true);
+  sheet.setColumnWidth(1, 380); sheet.setColumnWidth(2, 150); sheet.setColumnWidth(3, 420);
+  sheet.getRange(1, 1).setFontWeight('bold').setFontSize(13);
+  out.forEach((r, i) => { if (/^(Réponse dans|Textes libres|« )/.test(r[0])) sheet.getRange(i + 1, 1, 1, 3).setFontWeight('bold'); });
+  ss.setActiveSheet(sheet);
 }
 
 // Stops Sheets from reading what a subscriber typed as a formula.

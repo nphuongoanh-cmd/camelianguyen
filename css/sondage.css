@@ -98,3 +98,33 @@ footer .h { font: 700 22px/1 Caveat, cursive; color: #8C7F72; display: block; ma
   .row .btn, .next .btn { width: 100%; text-align: center; padding: 15px 14px; font-size: 16px; white-space: nowrap; }
   .next { padding: 20px 18px 20px; }
 }
+
+/* Surveys (a click, then a few optional questions, like decembre-2026) */
+.survey .ask { border: 0; padding: 0; margin: 28px 0 0; min-width: 0; }
+.survey .ql {
+  display: block; padding: 0; margin: 0 0 12px;
+  font: 800 19px/1.35 Fraunces, Georgia, serif; font-variation-settings: "opsz" 72; color: var(--ink);
+}
+.picks { display: grid; gap: 8px; }
+.pick {
+  position: relative; display: flex; align-items: flex-start; gap: 12px; margin: 0; cursor: pointer;
+  padding: 11px 16px; background: #fff; border: 1.5px solid #E8C9C0; border-radius: 22px;
+  font: 600 16.5px/1.4 "Nunito Sans", Arial, sans-serif; color: var(--ink);
+}
+.pick:hover { border-color: var(--peony); }
+.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.pick .box { flex: none; width: 18px; height: 18px; margin-top: 2px; border: 2px solid var(--peony); border-radius: 50%; background: #fff; }
+.pick input[type=checkbox] + .box { border-radius: 6px; }
+.pick input:checked + .box { background: radial-gradient(var(--peony) 0 4px, #fff 4.5px); }
+.pick input[type=checkbox]:checked + .box { background: var(--peony); box-shadow: inset 0 0 0 3px #fff; }
+.pick input:focus-visible + .box { outline: 3px solid rgba(226, 109, 95, .35); outline-offset: 2px; }
+.pick:has(input:checked) { border-color: var(--peony); background: #FBEDEA; }
+.pick span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.other {
+  display: block; width: 100%; margin: 0; padding: 10px 16px;
+  border: 1.5px solid var(--line); border-radius: 16px; background: #fff; outline: none;
+  font: 600 16px/1.4 "Nunito Sans", Arial, sans-serif; color: var(--ink);
+}
+.other:focus { border-color: var(--peony); box-shadow: 0 0 0 4px rgba(226, 109, 95, .14); }
+.survey textarea.mot { min-height: 130px; }
+.survey .row { margin-top: 24px; }

@@ -32,6 +32,78 @@
     }
   },
 
+  "decembre-2026": {
+    "_comment": "A survey: the click opens a few questions, and the answers go in the Sheet tab of the same name (see SURVEYS in Code.gs, which must list the same codes). Anonymous.",
+    "survey": true,
+    "anonymous": true,
+    "inconnu": { "image": "lettre", "title": "Merci, [c’est noté]" },
+    "screens": {
+      "1": {
+        "image": "lettre",
+        "title": "Merci, [c’est noté]",
+        "lead": "Trois petites questions, si tu as une minute. Tu peux en sauter une, rien n’est obligatoire.",
+        "questions": [
+          { "id": "contenu", "type": "multi", "label": "Qu’est-ce que tu aimerais trouver dans l’enveloppe ?", "options": [
+            { "code": "page", "label": "Une jolie page d’écriture à remplir, à glisser dans ton carnet" },
+            { "code": "newsletter", "label": "Ma newsletter sur papier, avec un petit mot écrit à la main" },
+            { "code": "carte", "label": "Une carte à garder ou à offrir" },
+            { "code": "carteecriture", "label": "Une carte d’écriture à tirer" },
+            { "code": "marquepage", "label": "Un marque-page" },
+            { "code": "autre", "label": "Autre chose :", "other": "contenu_autre" }
+          ] },
+          { "id": "rythme", "type": "one", "label": "À quel rythme tu aimerais la recevoir ?", "options": [
+            { "code": "saison", "label": "Une par saison (4 par an)" },
+            { "code": "2mois", "label": "Une tous les deux mois" },
+            { "code": "mois", "label": "Une par mois" }
+          ] },
+          { "id": "prix", "type": "one", "label": "Pour une enveloppe, frais de port compris, tu serais prête à mettre :", "options": [
+            { "code": "5-8", "label": "5 à 8 €" },
+            { "code": "8-12", "label": "8 à 12 €" },
+            { "code": "12-15", "label": "12 à 15 €" },
+            { "code": "15+", "label": "Plus de 15 €" }
+          ] },
+          { "id": "mot", "type": "text", "label": "Un mot pour moi, si tu veux :" }
+        ],
+        "button": "Envoyer",
+        "after": "Si ça se fait, tu seras parmi les premières à le savoir."
+      },
+      "2": {
+        "image": "deux",
+        "title": "Merci de me [le dire]",
+        "questions": [
+          { "id": "raisons", "type": "multi", "label": "Qu’est-ce qui te donnerait envie de la recevoir ?", "options": [
+            { "code": "contenu", "label": "Savoir ce qu’il y aurait dans l’enveloppe" },
+            { "code": "prix", "label": "Un prix qui me convient" },
+            { "code": "arreter", "label": "Pouvoir arrêter quand je veux" },
+            { "code": "rythme", "label": "Qu’elle n’arrive pas trop souvent" },
+            { "code": "offrir", "label": "Pouvoir l’offrir à quelqu’un" },
+            { "code": "autre", "label": "Autre chose :", "other": "raisons_autre" }
+          ] },
+          { "id": "mot", "type": "text", "label": "Raconte-moi, si tu veux :" }
+        ],
+        "button": "Envoyer",
+        "after": "Si ça se fait, tu seras parmi les premières à le savoir."
+      },
+      "3": {
+        "image": "lettre",
+        "title": "C’est noté, [merci]",
+        "lead": "Ma newsletter continue d’arriver dans ta boîte mail, le premier dimanche du mois.",
+        "questions": [
+          { "id": "changer", "type": "one", "label": "Et si tu as une seconde, qu’est-ce qui te ferait changer d’avis ?", "options": [
+            { "code": "rien", "label": "Rien, l’e-mail me va très bien" },
+            { "code": "prix", "label": "Un prix plus doux" },
+            { "code": "rythme", "label": "Qu’elle arrive moins souvent" },
+            { "code": "essai", "label": "Pouvoir l’essayer une fois avant" },
+            { "code": "autre", "label": "Autre chose :", "other": "changer_autre" }
+          ] }
+        ],
+        "button": "Envoyer",
+        "after": "Ça m’aide beaucoup de savoir ce que tu préfères."
+      }
+    },
+    "repondu": { "image": "lettre", "title": "Merci de [m’avoir répondu]" }
+  },
+
   "bienvenue": {
     "freeText": 7,
     "merci": {

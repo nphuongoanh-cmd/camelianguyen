@@ -213,6 +213,100 @@
     }
   }
 
+  // ---- Surveys ("survey": true in data/merci.json, like decembre-2026) ----
+  // The click opens a few optional questions; « Envoyer » sends them. Both go
+  // to the survey's own tab, never with an email: the tab's random vote id
+  // ties a click to its later « Envoyer ».
+  function survey(s) {
+    const screen = choice && s.screens[choice];
+    const sentKey = `pp:poll-sent:${pollId}:${choice}`;
+    const post = extra => fetch(endpoint, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true,
+      body: JSON.stringify({ type: 'survey', survey: pollId, choix: choice, vid, ...extra }),
+    }).then(r => r.json()).then(d => { if (!d.ok) throw new Error(d.error); return d; });
+
+    const done = () => {
+      view = 'envoye';
+      const w = s.repondu;
+      root.innerHTML = `${image(w.image)}<h1>${title(w.title)}</h1>
+        <p class="lead">${esc(screen.after)}</p>${signature()}`;
+      document.title = 'Merci · Papier Pivoine';
+    };
+
+    // An answer that isn't one of the survey's: a plain thank-you, nothing saved.
+    if (!screen) {
+      return fontsReady.then(() => {
+        view = '';
+        root.innerHTML = `${image(s.inconnu.image)}<h1>${title(s.inconnu.title)}</h1>${signature()}`;
+      });
+    }
+    // Keep the answer in the address so a refresh shows the same screen.
+    history.replaceState(null, '', `${location.pathname}?p=${encodeURIComponent(pollId)}&c=${choice}`);
+
+    // The click. Tried twice; « Envoyer » records the answer as well anyway.
+    post({}).catch(() => post({})).catch(() => {});
+
+    let sent = false;
+    try { sent = sessionStorage.getItem(sentKey) === '1'; } catch { /* private mode */ }
+    if (sent) return fontsReady.then(done);
+
+    const opt = (q, o) => `
+      <label class="pick"><input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" name="${esc(q.id)}" value="${esc(o.code)}"><span class="box"></span><span>${esc(o.label)}</span></label>
+      ${o.other ? `<input class="other" type="text" name="${esc(o.other)}" maxlength="200" aria-label="${esc(o.label.replace(/\s*:$/, ''))}">` : ''}`;
+    const ask = q => q.type === 'text'
+      ? `<div class="ask"><label class="ql" for="f-${esc(q.id)}">${esc(q.label)}</label><textarea class="mot" id="f-${esc(q.id)}" name="${esc(q.id)}" maxlength="2000"></textarea></div>`
+      : `<fieldset class="ask"><legend class="ql">${esc(q.label)}</legend><div class="picks">${q.options.map(o => opt(q, o)).join('')}</div></fieldset>`;
+
+    fontsReady.then(() => {
+      view = 'raconte';
+      root.innerHTML = `${image(screen.image)}
+        <h1>${title(screen.title)}</h1>
+        ${screen.lead ? `<p class="lead">${esc(screen.lead)}</p>` : ''}
+        <form class="survey" novalidate>
+          ${screen.questions.map(ask).join('')}
+          <p class="err" role="alert" hidden>Oups, ça n’a pas pu être envoyé. Tu peux réessayer${NB}?</p>
+          <div class="row"><button class="btn" type="submit">${esc(screen.button)}</button></div>
+        </form>`;
+      const form = root.querySelector('form');
+
+      // Typing in « Autre chose » ticks it.
+      form.querySelectorAll('.other').forEach(box => box.addEventListener('input', () => {
+        const pick = box.previousElementSibling.querySelector('input');
+        if (box.value.trim() && !pick.checked) { pick.checked = true; pick.dispatchEvent(new Event('change', { bubbles: true })); }
+      }));
+      // Every question can be skipped: tapping a chosen round answer again unticks it.
+      form.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('click', () => {
+        if (r.dataset.was) r.checked = false;
+        form.querySelectorAll(`input[name="${r.name}"]`).forEach(x => { x.dataset.was = x.checked ? '1' : ''; });
+      }));
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const answers = {};
+        screen.questions.forEach(q => {
+          if (q.type === 'text') { const v = form.elements[q.id].value.trim(); if (v) answers[q.id] = v; return; }
+          const picked = [...form.querySelectorAll(`input[name="${q.id}"]:checked`)].map(i => i.value);
+          if (picked.length) answers[q.id] = q.type === 'multi' ? picked : picked[0];
+          q.options.filter(o => o.other && picked.includes(o.code)).forEach(o => {
+            const v = form.elements[o.other].value.trim();
+            if (v) answers[o.other] = v;
+          });
+        });
+        const page = [...root.childNodes];
+        root.innerHTML = waiting;
+        try {
+          await post({ envoye: true, answers });
+          try { sessionStorage.setItem(sentKey, '1'); } catch { /* private mode */ }
+          await fontsReady;
+          done();
+        } catch {
+          root.replaceChildren(...page);
+          root.querySelector('form .err').hidden = false;
+        }
+      });
+    });
+  }
+
   async function start() {
     if (!pollId) return message('Sondage introuvable', `Ce lien semble incomplet. Reviens à ton email et touche à nouveau ta réponse.`);
     root.innerHTML = waiting;
@@ -232,6 +326,7 @@
       document.getElementById('retry').addEventListener('click', e => { e.preventDefault(); start(); });
       return;
     }
+    if (words.survey) return survey(words);
     if (choice) return vote(choice);
     try {
       current = await call();

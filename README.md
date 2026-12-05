@@ -62,3 +62,12 @@ Two forms replace the Tally ones: `carnet` ("Ton avis sur ton carnet") and `ment
 - **Anywhere else** (website, QR code in a book): link to `avis.html?f=carnet` or `avis.html?f=mental-leger`. The whole form shows, nothing filled in.
 
 Answers go in the **Avis** tab: one row per person and form, with the date, form, email, first name, notebook, stars, review and sharing choice. The first name comes from Kit, or from the box that shows when someone picks "Oui, avec mon prénom".
+
+## Surveys (a click, then a few questions)
+
+`decembre-2026` is a survey, not a one-click poll. The email links are `sondage.html?p=decembre-2026&c=1` (oui), `&c=2` (peut-être) and `&c=3` (non). Each opens its own screen of optional questions, written in `data/merci.json` under `decembre-2026`. The answer codes are listed again in `SURVEYS` at the top of the survey section of `Code.gs`, so the script only saves codes it knows. The two lists must match.
+
+- It doesn't use the Polls or Votes tabs. Everything goes in its own tab, **decembre-2026**, which is created at the first click. There's one row per click, with the date and `choix`. « Envoyer » fills in the same row: `envoyé` (when), then `contenu`, `contenu_autre`, `rythme`, `prix`, `raisons`, `raisons_autre`, `changer`, `changer_autre`, `mot`. `vote id` is a random id made by the page, which links the click to its « Envoyer ». There's no email address and no name.
+- Clicks are rows. Answers are rows with an `envoyé` date. Refreshing the page doesn't add a click, but opening the email link twice does.
+- Summary: open the Sheet, then **Sondages → Résumé decembre-2026**. This writes the tab **decembre-2026 résumé**: clicks and « Envoyer » per answer, the counts for each question, then every free text. Run it again for fresh numbers. If the menu doesn't show, reload the Sheet.
+- An unknown `c=` shows a plain « Merci, c’est noté » and saves nothing.
