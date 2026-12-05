@@ -1,134 +1,133 @@
-/* Poll thank-you pages (sondage.html): the website palette and card design
-   from the "pages merci" redesign, plus the pieces the poll page needs on top
-   (waiting peony, the question when opened without an answer, results). */
+/* Poll pages (sondage.html) in the Papier Pivoine look of January 2027:
+   EB Garamond only (Atelier Fleur is not licensed for websites; it only
+   appears inside the wordmark image), cream paper, ink, deep peony. */
 :root {
-  --paper: #FCF6F2; --ink: #33321E; --ink-soft: #4A4636; --muted: #6B6953;
-  --peony: #E26D5F; --peony-dk: #BF5548; --sand: #EAD9AC; --sand-l: #F7F0DE;
-  --line: #EDE1D6; --dot: #E8DCCB;
+  --paper: #F5EFE6; --card: #FFFDF9; --line: #E9DCCF;
+  --ink: #2B2521; --soft: #6E6259;
+  --peony: #C8645A; --peony-dk: #B5574E;
+  --pill: #E6CFC4; --tag: #D8C8B6;
+  --serif: "EB Garamond", Georgia, "Times New Roman", serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  min-height: 100vh; display: flex; flex-direction: column;
-  background: var(--paper);
-  background-image: radial-gradient(var(--dot) 1.4px, transparent 1.5px);
-  background-size: 28px 28px;
-  color: var(--ink);
-  font: 600 18px/1.65 "Nunito Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: stretch;
+  background: var(--paper); color: var(--ink);
+  font: 400 18px/1.5 var(--serif);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-header { display: flex; align-items: center; gap: 12px; padding: 20px 24px; }
-header a { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
-header img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); }
-header span { font: 800 21px/1 Fraunces, Georgia, serif; font-variation-settings: "opsz" 72; }
-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px 16px 40px; }
+
+/* The card, centred both ways at every width */
+main { flex: 1 0 auto; width: 100%; display: flex; align-items: center; justify-content: center; padding: 32px 16px 24px; }
 .card {
-  width: 100%; max-width: 600px;
-  background: #FFFDF8; border: 1.5px solid var(--line); border-radius: 28px;
-  padding: 40px 40px 34px; text-align: center;
-  box-shadow: 0 18px 40px rgba(51, 50, 30, .06);
+  width: 100%; max-width: 520px; margin: 0 auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+  padding: 32px 36px 34px; text-align: center;
+  box-shadow: 0 10px 30px rgba(43, 37, 33, .05);
 }
-.vis { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 22px; }
-h1 {
-  font: 800 clamp(34px, 6vw, 46px)/1.1 Fraunces, Georgia, serif; font-variation-settings: "opsz" 72;
-  margin: 0 0 14px; letter-spacing: -.005em; text-wrap: balance;
+
+.brand { display: flex; flex-direction: column; align-items: center; margin: 0 0 26px; }
+.symbole { display: block; width: 90px; height: auto; }
+.wordmark { display: block; width: 220px; max-width: 100%; height: auto; margin: 10px 0 14px; }
+.tag {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 28px; padding: 0 14px; border: 1px solid var(--tag); border-radius: 999px;
+  font: italic 400 14px/1 var(--serif); color: var(--ink); white-space: nowrap;
 }
-mark { background: linear-gradient(transparent 58%, var(--sand) 58%, var(--sand) 92%, transparent 92%); color: inherit; padding: 0 4px; }
-.lead { font-size: 19px; color: var(--ink-soft); margin: 0 auto; max-width: 30em; text-wrap: pretty; }
-.next { background: var(--sand-l); border-radius: 20px; padding: 22px 24px 24px; margin: 28px 0 0; text-align: left; }
-.next .k { font: 800 12.5px/1.3 "Nunito Sans", Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--peony-dk); margin: 0 0 8px; }
-.next p { margin: 0 0 16px; font-size: 17px; color: var(--ink-soft); }
+
+h1 { font: 400 34px/1.2 var(--serif); margin: 0 0 12px; text-wrap: balance; }
+h1 em { font-style: italic; color: var(--peony); }
+.lead { font-size: 18px; color: var(--ink); margin: 0 auto; max-width: 30em; text-wrap: pretty; }
+.sig { font: italic 400 22px/1.2 var(--serif); color: var(--peony); margin: 24px 0 0; }
+
+/* The welcome poll's box under the thank-you */
+.next { background: var(--paper); border-radius: 18px; padding: 20px 22px 22px; margin: 24px 0 0; text-align: left; }
+.next .k { font: 400 15px/1.3 var(--serif); font-variant: small-caps; letter-spacing: .08em; color: var(--soft); margin: 0 0 6px; }
+.next p { margin: 0 0 16px; font-size: 18px; }
+.next .btn { display: table; margin: 0 auto; }
+
 .btn {
-  display: inline-block; background: var(--peony); color: #fff;
-  font: 800 17px/1 "Nunito Sans", Arial, sans-serif; text-decoration: none;
-  padding: 15px 26px; border-radius: 999px; border: 0; cursor: pointer;
-  box-shadow: 0 6px 16px rgba(226, 109, 95, .25);
+  display: inline-block; background: var(--peony); color: var(--paper);
+  font: 400 19px/1.3 var(--serif); text-decoration: none; text-align: center;
+  padding: 12px 30px; border-radius: 999px; border: 0; cursor: pointer;
 }
 .btn:hover { background: var(--peony-dk); }
-.sig { font: 700 34px/1 Caveat, "Bradley Hand", "Segoe Script", cursive; color: var(--peony-dk); margin: 26px 0 0; }
-form { margin: 24px 0 0; text-align: left; }
-label { display: block; font-weight: 800; font-size: 15px; margin: 0 0 8px; color: var(--ink-soft); }
-textarea {
-  width: 100%; min-height: 190px; resize: vertical;
-  border: 1.5px solid var(--line); border-radius: 18px; background: #fff; padding: 16px 18px;
-  font: 600 17px/1.6 "Nunito Sans", Arial, sans-serif; color: var(--ink); outline: none;
+.btn:focus-visible { outline: 2px solid var(--peony); outline-offset: 3px; }
+.row { display: flex; justify-content: center; margin-top: 24px; }
+
+form { margin: 22px 0 0; text-align: left; }
+label { display: block; }
+textarea, .other {
+  display: block; width: 100%; background: #fff; color: var(--ink);
+  border: 1.5px solid var(--pill); border-radius: 16px; outline: none;
+  font: 400 18px/1.5 var(--serif);
 }
-textarea:focus { border-color: var(--peony); box-shadow: 0 0 0 4px rgba(226, 109, 95, .14); }
-.row { display: flex; justify-content: flex-end; margin-top: 14px; }
-footer { text-align: center; padding: 0 16px 22px; font-size: 14px; color: var(--muted); }
-footer a { color: var(--muted); text-decoration: none; }
-footer .h { font: 700 22px/1 Caveat, cursive; color: #8C7F72; display: block; margin-bottom: 4px; }
+textarea { min-height: 150px; resize: vertical; padding: 12px 16px; }
+.other { padding: 10px 16px; min-height: 48px; }
+textarea:focus, .other:focus { border-color: var(--peony); }
+textarea::placeholder, .other::placeholder { color: var(--soft); opacity: 1; font-style: italic; }
+.ql, form > label {
+  display: block; padding: 0; margin: 0 0 12px; text-align: left;
+  font: 400 20px/1.35 var(--serif); color: var(--ink);
+}
 
-/* Waiting for Google */
-.wait { display: flex; justify-content: center; padding: 48px 0; }
-.wait svg { width: 56px; height: 56px; animation: breathe 1.6s ease-in-out infinite; }
-@keyframes breathe { 50% { transform: scale(1.15) rotate(8deg); opacity: .55; } }
-@media (prefers-reduced-motion: reduce) { .wait svg { animation: none; } }
+footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; padding: 4px 16px 24px; font-size: 14px; }
+footer, footer a { color: var(--soft); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
 
-.err { margin: 18px 0 0; color: var(--peony-dk); font-weight: 800; font-size: 16px; }
+/* Waiting for Google: the symbol breathes */
+.wait { display: flex; justify-content: center; padding: 28px 0 8px; }
+.wait img { width: 56px; height: auto; animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.1); opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .wait img { animation: none; } }
+
+.err { margin: 16px 0 0; color: var(--ink); font-size: 15px; font-style: italic; }
 .err button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 
-/* The question, when the page is opened without an answer, and results */
-.kicker { font: 800 12.5px/1.3 "Nunito Sans", Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--peony-dk); margin: 0 0 10px; }
-.q { font: 800 26px/1.25 Fraunces, Georgia, serif; margin: 0 0 20px; }
-.options { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; text-align: left; }
-.option {
+/* Answer rows: a white pill with a peony circle (one choice) or square (several) */
+.picks, .options { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; text-align: left; }
+.pick, .option {
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px;
-  width: 100%; min-height: 54px; padding: 12px 20px;
-  background: #fff; color: var(--ink); border: 1.5px solid #E8C9C0; border-radius: 28px;
-  font: 600 17px/1.35 "Nunito Sans", Arial, sans-serif; text-align: left; cursor: pointer;
+  width: 100%; min-height: 50px; margin: 0; padding: 12px 18px;
+  background: #fff; color: var(--ink); border: 1.5px solid var(--pill); border-radius: 999px;
+  font: 400 18px/1.35 var(--serif); text-align: left; cursor: pointer;
 }
-.option::before { content: ""; position: relative; z-index: 1; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--peony); }
-.option:hover { border-color: var(--peony); }
+.pick:hover, .option:hover { border-color: var(--peony); }
+.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.box, .option::before {
+  content: ""; position: relative; z-index: 1; flex: none; width: 20px; height: 20px;
+  border: 1.5px solid var(--peony); border-radius: 50%; background: #fff;
+}
+.pick input[type=checkbox] + .box { border-radius: 4px; }
+.pick input[type=radio]:checked + .box, .option.mine::before {
+  background: radial-gradient(var(--paper) 0 3.5px, var(--peony) 4px); border-color: var(--peony);
+}
+.pick input[type=checkbox]:checked + .box {
+  background: var(--peony) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8' fill='none' stroke='%23F5EFE6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+.pick:has(input:checked), .option.mine { border-color: var(--peony); }
+.pick input:focus-visible + .box { outline: 2px solid var(--peony); outline-offset: 3px; }
+.option:focus-visible { outline: 2px solid var(--peony); outline-offset: 3px; }
 .option:disabled { cursor: progress; opacity: .7; }
-.option.mine { border-color: var(--peony); }
-.option.mine::before { background: radial-gradient(var(--peony) 0 4px, #fff 4.5px); }
-.bar { position: absolute; inset: 0 auto 0 0; background: var(--sand-l); }
-.option.mine .bar { background: #FBEDEA; }
-.label { position: relative; flex: 1; }
-.pct { position: relative; font-weight: 800; white-space: nowrap; }
-.note { color: var(--muted); font-size: 15px; margin: 0; }
-.results { margin: 28px 0 0; }
+.pick span:last-child, .label { position: relative; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* The question, when the page is opened without an answer, and results */
+.kicker { font: 400 15px/1.3 var(--serif); font-variant: small-caps; letter-spacing: .08em; color: var(--soft); margin: 0 0 8px; }
+h1.q { font-size: 24px; margin: 0 0 18px; }
+.note { color: var(--soft); font-size: 15px; margin: 14px 0 0; }
+.results { margin: 24px 0 0; }
+.bar { position: absolute; inset: 0 auto 0 0; background: var(--paper); }
+.pct { position: relative; white-space: nowrap; }
+
+/* Surveys (a click, then a few optional questions) */
+.survey .ask { border: 0; padding: 0; margin: 26px 0 0; min-width: 0; }
+.survey .ask:first-child { margin-top: 0; }
+.survey .other { margin-top: 0; }
+.survey textarea.mot { min-height: 130px; }
 
 @media (max-width: 560px) {
-  .card { padding: 30px 22px 28px; border-radius: 24px; }
-  .vis { max-width: 260px; }
-  .lead { font-size: 18px; }
-  .row { justify-content: stretch; }
-  .row .btn, .next .btn { width: 100%; text-align: center; padding: 15px 14px; font-size: 16px; white-space: nowrap; }
-  .next { padding: 20px 18px 20px; }
+  main { padding: 16px 16px 20px; }
+  .card { padding: 26px 20px 28px; }
+  h1 { font-size: 28px; }
 }
-
-/* Surveys (a click, then a few optional questions, like decembre-2026) */
-.survey .ask { border: 0; padding: 0; margin: 28px 0 0; min-width: 0; }
-.survey .ql {
-  display: block; padding: 0; margin: 0 0 12px;
-  font: 800 19px/1.35 Fraunces, Georgia, serif; font-variation-settings: "opsz" 72; color: var(--ink);
-}
-.picks { display: grid; gap: 8px; }
-.pick {
-  position: relative; display: flex; align-items: flex-start; gap: 12px; margin: 0; cursor: pointer;
-  padding: 11px 16px; background: #fff; border: 1.5px solid #E8C9C0; border-radius: 22px;
-  font: 600 16.5px/1.4 "Nunito Sans", Arial, sans-serif; color: var(--ink);
-}
-.pick:hover { border-color: var(--peony); }
-.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-.pick .box { flex: none; width: 18px; height: 18px; margin-top: 2px; border: 2px solid var(--peony); border-radius: 50%; background: #fff; }
-.pick input[type=checkbox] + .box { border-radius: 6px; }
-.pick input:checked + .box { background: radial-gradient(var(--peony) 0 4px, #fff 4.5px); }
-.pick input[type=checkbox]:checked + .box { background: var(--peony); box-shadow: inset 0 0 0 3px #fff; }
-.pick input:focus-visible + .box { outline: 3px solid rgba(226, 109, 95, .35); outline-offset: 2px; }
-.pick:has(input:checked) { border-color: var(--peony); background: #FBEDEA; }
-.pick span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.other {
-  display: block; width: 100%; margin: 0; padding: 10px 16px;
-  border: 1.5px solid var(--line); border-radius: 16px; background: #fff; outline: none;
-  font: 600 16px/1.4 "Nunito Sans", Arial, sans-serif; color: var(--ink);
-}
-.other:focus { border-color: var(--peony); box-shadow: 0 0 0 4px rgba(226, 109, 95, .14); }
-.survey textarea.mot { min-height: 130px; }
-.survey .row { margin-top: 24px; }
-/* The places to write stand out: pink border, like the answers, and a soft fill. */
-.survey .other, .survey textarea.mot { border-color: #E8C9C0; background: #FFF8F4; }
-.survey .other { min-height: 48px; }
-.survey .other::placeholder, .survey textarea.mot::placeholder { color: #A8897F; opacity: 1; }

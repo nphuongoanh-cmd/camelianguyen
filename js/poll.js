@@ -12,8 +12,17 @@
   const root = document.getElementById('poll');
   const NB = ' '; // narrow no-break space before ? ! : ;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // "Merci, [c’est noté]" -> Merci, <mark>c’est noté</mark>
-  const title = s => esc(s).replace(/\[(.+?)\]/g, '<mark>$1</mark>');
+  // French typography for every text shown: a narrow no-break space before
+  // ? ! ; : and inside « », so no line ever breaks there.
+  const fr = s => String(s)
+    .replace(/«[ \u00a0\u202f]*/g, '«\u202f')
+    .replace(/[ \u00a0\u202f]*»/g, '\u202f»')
+    .replace(/[ \u00a0]+([?!;:])/g, '\u202f$1')
+    .replace(/([\p{L}\p{N}’)])([?!;])/gu, '$1\u202f$2')
+    .replace(/([\p{L}\p{N}’)]):(?=\s|$)/gu, '$1\u202f:');
+  const txt = s => esc(fr(s));
+  // "Merci, [c’est noté]" -> Merci, <em>c’est noté</em> (italic, deep peony)
+  const title = s => txt(s).replace(/\[(.+?)\]/g, '<em>$1</em>');
 
   const params = new URLSearchParams(location.search);
   const pollId = (params.get('p') || '').trim();
@@ -46,10 +55,10 @@
   // A page is shown in one go once its fonts are ready (2 s at most), so no
   // line changes style after appearing.
   const fontsReady = Promise.race([
-    Promise.all([document.fonts.load('700 34px Caveat'), document.fonts.load('800 40px Fraunces'), document.fonts.load('600 18px "Nunito Sans"')]),
+    Promise.all([document.fonts.load('400 18px "EB Garamond"'), document.fonts.load('italic 400 18px "EB Garamond"')]),
     new Promise(done => setTimeout(done, 2000)),
   ]).catch(() => {});
-  const waiting = `<div class="wait" role="status" aria-label="Un instant"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#peony"/></svg></div>`;
+  const waiting = `<div class="wait" role="status" aria-label="Un instant"><img src="assets/papier-pivoine-symbole.png" alt=""></div>`;
 
   let endpoint = '';
   let words = null;     // this poll's words from data/merci.json
@@ -71,8 +80,9 @@
     root.innerHTML = `<h1>${heading}</h1><p class="lead">${text}</p>`;
   }
 
-  const image = name => name ? `<img class="vis" src="assets/merci/${encodeURIComponent(name)}.webp" alt="">` : '';
-  const signature = () => words.signature ? `<p class="sig">${esc(words.signature)}</p>` : '';
+  // The pages no longer show illustrations: the card's symbol and wordmark are enough.
+  const image = () => '';
+  const signature = () => words.signature ? `<p class="sig">${txt(words.signature)}</p>` : '';
   const isFreeText = n => n === (current ? current.poll.freeText : words.freeText);
 
   // The words for an answer: the poll's "merci" page, with what this answer changes.
@@ -92,7 +102,7 @@
       const pct = total ? Math.round(r.counts[o.n] * 100 / total) : 0;
       return `<li><div class="option${o.n === chosen ? ' mine' : ''}">
         <span class="bar" style="width:${pct}%"></span>
-        <span class="label">${esc(o.label)}</span><span class="pct">${pct}${NB}%</span></div></li>`;
+        <span class="label">${txt(o.label)}</span><span class="pct">${pct}${NB}%</span></div></li>`;
     }).join('')}</ul>
     <p class="note">${total} réponse${total > 1 ? 's' : ''} pour l’instant</p>`;
   }
@@ -103,13 +113,13 @@
     const lead = w.lead !== null ? w.lead : (current && current.poll.thanks) || '';
     const next = w.next && words.next ? `
       <div class="next">
-        ${w.nextTitle || words.next.title ? `<p class="k">${esc(w.nextTitle || words.next.title)}</p>` : ''}
-        <p>${esc(w.next)}</p>
-        <a class="btn" href="${esc(words.next.link)}" target="_blank" rel="noopener">${esc(words.next.button)}</a>
+        ${w.nextTitle || words.next.title ? `<p class="k">${txt(w.nextTitle || words.next.title)}</p>` : ''}
+        <p>${txt(w.next)}</p>
+        <a class="btn" href="${esc(words.next.link)}" target="_blank" rel="noopener">${txt(words.next.button)}</a>
       </div>` : '';
     root.innerHTML = `${image(w.image)}
       <h1>${title(w.title)}</h1>
-      ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
+      ${lead ? `<p class="lead">${txt(lead)}</p>` : ''}
       ${next}${results()}${signature()}`;
     document.title = 'Merci · Papier Pivoine';
   }
@@ -119,12 +129,12 @@
     const w = words.raconte;
     root.innerHTML = `${image(w.image)}
       <h1>${title(w.title)}</h1>
-      <p class="lead">${esc(w.lead)}</p>
+      <p class="lead">${txt(w.lead)}</p>
       <form>
-        <label for="message">${esc(w.label)}</label>
+        <label for="message">${txt(w.label)}</label>
         <textarea id="message" maxlength="2000"></textarea>
         <p class="err" role="alert" hidden>Oups, ça n’a pas pu être envoyé. Tu peux réessayer${NB}?</p>
-        <div class="row"><button class="btn" type="submit">${esc(w.button)}</button></div>
+        <div class="row"><button class="btn" type="submit">${txt(w.button)}</button></div>
       </form>`;
     root.querySelector('form').addEventListener('submit', e => { e.preventDefault(); sendText(); });
     document.title = 'Raconte-moi · Papier Pivoine';
@@ -135,7 +145,7 @@
     const w = words.envoye;
     root.innerHTML = `${image(w.image)}
       <h1>${title(w.title)}</h1>
-      <p class="lead">${esc(w.lead)}</p>
+      <p class="lead">${txt(w.lead)}</p>
       ${signature()}`;
     document.title = 'Merci · Papier Pivoine';
   }
@@ -145,12 +155,12 @@
     view = '';
     const { poll } = current;
     root.innerHTML = `
-      ${poll.intro ? `<p class="kicker">${esc(poll.intro)}</p>` : ''}
-      <h1 class="q">${esc(poll.question)}</h1>
+      ${poll.intro ? `<p class="kicker">${txt(poll.intro)}</p>` : ''}
+      <h1 class="q">${txt(poll.question)}</h1>
       <ul class="options">${poll.options.map(o => `
-        <li><button class="option" data-n="${o.n}"><span class="label">${esc(o.label)}</span></button></li>`).join('')}
+        <li><button class="option" data-n="${o.n}"><span class="label">${txt(o.label)}</span></button></li>`).join('')}
       </ul>
-      ${poll.note ? `<p class="note">${esc(poll.note)}</p>` : ''}`;
+      ${poll.note ? `<p class="note">${txt(poll.note)}</p>` : ''}`;
     root.querySelectorAll('.option').forEach(b => b.addEventListener('click', () => {
       root.querySelectorAll('.option').forEach(x => { x.disabled = true; });
       vote(Number(b.dataset.n));
@@ -229,7 +239,7 @@
       view = 'envoye';
       const w = s.repondu;
       root.innerHTML = `${image(w.image)}<h1>${title(w.title)}</h1>
-        <p class="lead">${esc(screen.after)}</p>${signature()}`;
+        <p class="lead">${txt(screen.after)}</p>${signature()}`;
       document.title = 'Merci · Papier Pivoine';
     };
 
@@ -251,21 +261,21 @@
     if (sent) return fontsReady.then(done);
 
     const opt = (q, o) => `
-      <label class="pick"><input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" name="${esc(q.id)}" value="${esc(o.code)}"><span class="box"></span><span>${esc(o.label)}</span></label>
+      <label class="pick"><input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" name="${esc(q.id)}" value="${esc(o.code)}"><span class="box"></span><span>${txt(o.label)}</span></label>
       ${o.other ? `<input class="other" type="text" name="${esc(o.other)}" maxlength="200" aria-label="${esc(o.label.replace(/\s*:$/, ''))}"${o.placeholder ? ` placeholder="${esc(o.placeholder)}"` : ''}>` : ''}`;
     const ask = q => q.type === 'text'
-      ? `<div class="ask"><label class="ql" for="f-${esc(q.id)}">${esc(q.label)}</label><textarea class="mot" id="f-${esc(q.id)}" name="${esc(q.id)}" maxlength="2000"${q.placeholder ? ` placeholder="${esc(q.placeholder)}"` : ''}></textarea></div>`
-      : `<fieldset class="ask"><legend class="ql">${esc(q.label)}</legend><div class="picks">${q.options.map(o => opt(q, o)).join('')}</div></fieldset>`;
+      ? `<div class="ask"><label class="ql" for="f-${esc(q.id)}">${txt(q.label)}</label><textarea class="mot" id="f-${esc(q.id)}" name="${esc(q.id)}" maxlength="2000"${q.placeholder ? ` placeholder="${esc(q.placeholder)}"` : ''}></textarea></div>`
+      : `<fieldset class="ask"><legend class="ql">${txt(q.label)}</legend><div class="picks">${q.options.map(o => opt(q, o)).join('')}</div></fieldset>`;
 
     fontsReady.then(() => {
       view = 'raconte';
       root.innerHTML = `${image(screen.image)}
         <h1>${title(screen.title)}</h1>
-        ${screen.lead ? `<p class="lead">${esc(screen.lead)}</p>` : ''}
+        ${screen.lead ? `<p class="lead">${txt(screen.lead)}</p>` : ''}
         <form class="survey" novalidate>
           ${screen.questions.map(ask).join('')}
           <p class="err" role="alert" hidden>Oups, ça n’a pas pu être envoyé. Tu peux réessayer${NB}?</p>
-          <div class="row"><button class="btn" type="submit">${esc(screen.button)}</button></div>
+          <div class="row"><button class="btn" type="submit">${txt(screen.button)}</button></div>
         </form>`;
       const form = root.querySelector('form');
 
