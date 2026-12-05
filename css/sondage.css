@@ -128,3 +128,7 @@ footer .h { font: 700 22px/1 Caveat, cursive; color: #8C7F72; display: block; ma
 .other:focus { border-color: var(--peony); box-shadow: 0 0 0 4px rgba(226, 109, 95, .14); }
 .survey textarea.mot { min-height: 130px; }
 .survey .row { margin-top: 24px; }
+/* The places to write stand out: pink border, like the answers, and a soft fill. */
+.survey .other, .survey textarea.mot { border-color: #E8C9C0; background: #FFF8F4; }
+.survey .other { min-height: 48px; }
+.survey .other::placeholder, .survey textarea.mot::placeholder { color: #A8897F; opacity: 1; }

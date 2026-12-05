@@ -252,9 +252,9 @@
 
     const opt = (q, o) => `
       <label class="pick"><input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" name="${esc(q.id)}" value="${esc(o.code)}"><span class="box"></span><span>${esc(o.label)}</span></label>
-      ${o.other ? `<input class="other" type="text" name="${esc(o.other)}" maxlength="200" aria-label="${esc(o.label.replace(/\s*:$/, ''))}">` : ''}`;
+      ${o.other ? `<input class="other" type="text" name="${esc(o.other)}" maxlength="200" aria-label="${esc(o.label.replace(/\s*:$/, ''))}"${o.placeholder ? ` placeholder="${esc(o.placeholder)}"` : ''}>` : ''}`;
     const ask = q => q.type === 'text'
-      ? `<div class="ask"><label class="ql" for="f-${esc(q.id)}">${esc(q.label)}</label><textarea class="mot" id="f-${esc(q.id)}" name="${esc(q.id)}" maxlength="2000"></textarea></div>`
+      ? `<div class="ask"><label class="ql" for="f-${esc(q.id)}">${esc(q.label)}</label><textarea class="mot" id="f-${esc(q.id)}" name="${esc(q.id)}" maxlength="2000"${q.placeholder ? ` placeholder="${esc(q.placeholder)}"` : ''}></textarea></div>`
       : `<fieldset class="ask"><legend class="ql">${esc(q.label)}</legend><div class="picks">${q.options.map(o => opt(q, o)).join('')}</div></fieldset>`;
 
     fontsReady.then(() => {

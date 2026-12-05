@@ -45,11 +45,12 @@
         "questions": [
           { "id": "contenu", "type": "multi", "label": "Qu’est-ce que tu aimerais trouver dans l’enveloppe ?", "options": [
             { "code": "page", "label": "Une jolie page d’écriture à remplir, à glisser dans ton carnet" },
-            { "code": "newsletter", "label": "Ma newsletter sur papier, avec un petit mot écrit à la main" },
+            { "code": "newsletter", "label": "Une jolie lettre de ma part, comme ma newsletter mais sur papier" },
+            { "code": "papierlettres", "label": "Du papier à lettres" },
             { "code": "carte", "label": "Une carte à garder ou à offrir" },
             { "code": "carteecriture", "label": "Une carte d’écriture à tirer" },
             { "code": "marquepage", "label": "Un marque-page" },
-            { "code": "autre", "label": "Autre chose :", "other": "contenu_autre" }
+            { "code": "autre", "label": "Autre chose :", "other": "contenu_autre", "placeholder": "Ton idée…" }
           ] },
           { "id": "rythme", "type": "one", "label": "À quel rythme tu aimerais la recevoir ?", "options": [
             { "code": "saison", "label": "Une par saison (4 par an)" },
@@ -62,7 +63,7 @@
             { "code": "12-15", "label": "12 à 15 €" },
             { "code": "15+", "label": "Plus de 15 €" }
           ] },
-          { "id": "mot", "type": "text", "label": "Un mot pour moi, si tu veux :" }
+          { "id": "mot", "type": "text", "label": "Un mot pour moi, si tu veux :", "placeholder": "Écris ici, aussi peu ou autant que tu veux." }
         ],
         "button": "Envoyer",
         "after": "Si ça se fait, tu seras parmi les premières à le savoir."
@@ -77,9 +78,9 @@
             { "code": "arreter", "label": "Pouvoir arrêter quand je veux" },
             { "code": "rythme", "label": "Qu’elle n’arrive pas trop souvent" },
             { "code": "offrir", "label": "Pouvoir l’offrir à quelqu’un" },
-            { "code": "autre", "label": "Autre chose :", "other": "raisons_autre" }
+            { "code": "autre", "label": "Autre chose :", "other": "raisons_autre", "placeholder": "Ton idée…" }
           ] },
-          { "id": "mot", "type": "text", "label": "Raconte-moi, si tu veux :" }
+          { "id": "mot", "type": "text", "label": "Raconte-moi, si tu veux :", "placeholder": "Écris ici, aussi peu ou autant que tu veux." }
         ],
         "button": "Envoyer",
         "after": "Si ça se fait, tu seras parmi les premières à le savoir."
@@ -94,7 +95,7 @@
             { "code": "prix", "label": "Un prix plus doux" },
             { "code": "rythme", "label": "Qu’elle arrive moins souvent" },
             { "code": "essai", "label": "Pouvoir l’essayer une fois avant" },
-            { "code": "autre", "label": "Autre chose :", "other": "changer_autre" }
+            { "code": "autre", "label": "Autre chose :", "other": "changer_autre", "placeholder": "Ton idée…" }
           ] }
         ],
         "button": "Envoyer",

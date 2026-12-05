@@ -277,7 +277,7 @@ const SURVEYS = {
     choices: { 1: 'Oui', 2: 'Peut-être', 3: 'Non' },
     fields: [
       { name: 'contenu', choix: [1], multi: true, label: '« Oui » : ce qu’elle aimerait trouver dans l’enveloppe', codes: {
-        page: 'Une jolie page d’écriture à remplir', newsletter: 'Ma newsletter sur papier, avec un petit mot', carte: 'Une carte à garder ou à offrir',
+        page: 'Une jolie page d’écriture à remplir', newsletter: 'Une jolie lettre de ma part, comme ma newsletter mais sur papier', papierlettres: 'Du papier à lettres', carte: 'Une carte à garder ou à offrir',
         carteecriture: 'Une carte d’écriture à tirer', marquepage: 'Un marque-page', autre: 'Autre chose' } },
       { name: 'contenu_autre', choix: [1], text: 200, label: '« Oui » : autre chose dans l’enveloppe' },
       { name: 'rythme', choix: [1], label: '« Oui » : rythme', codes: { saison: 'Une par saison (4 par an)', '2mois': 'Une tous les deux mois', mois: 'Une par mois' } },
