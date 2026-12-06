@@ -1,0 +1,16 @@
+/* Atelier Fleur (Fenotype), self-hosted from Camélia's MyFonts webfont
+   licence: the only font family of every page. Georgia is only the fallback
+   while the font loads, and draws the narrow and no-break spaces (.nb),
+   because Atelier Fleur's own narrow space is wider than a word space.
+   Never add another font, a Google Fonts link, or the desktop .otf files. */
+@font-face { font-family: "Atelier Fleur"; src: url("../fonts/atelier-fleur-regular-webfont.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atelier Fleur"; src: url("../fonts/atelier-fleur-italic-webfont.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Atelier Fleur"; src: url("../fonts/atelier-fleur-bold-webfont.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atelier Fleur Script"; src: url("../fonts/atelier-fleur-script-bold-webfont.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+html { font-synthesis: none; }
+html, body { font-family: "Atelier Fleur", Georgia, serif; }
+/* Form controls don't inherit the page's font on their own. */
+button, input, textarea, select, option, label, ::placeholder { font-family: inherit; font-size: inherit; }
+/* U+202F before ? ! : ; and inside « », U+00A0 in « 14,95 € » */
+.nb { font-family: Georgia, serif; font-style: normal; font-weight: 400; }

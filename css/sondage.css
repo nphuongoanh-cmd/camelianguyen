@@ -1,12 +1,13 @@
 /* Poll pages (sondage.html) in the Papier Pivoine look of January 2027:
-   EB Garamond only (Atelier Fleur is not licensed for websites; it only
-   appears inside the wordmark image), cream paper, ink, deep peony. */
+   Atelier Fleur only (self-hosted, see css/fonts.css), cream paper, ink,
+   deep peony. Script is only for the signature. */
 :root {
   --paper: #F5EFE6; --card: #FFFDF9; --line: #E9DCCF;
   --ink: #2B2521; --soft: #6E6259;
   --peony: #C8645A; --peony-dk: #B5574E;
   --pill: #E6CFC4; --tag: #D8C8B6;
-  --serif: "EB Garamond", Georgia, "Times New Roman", serif;
+  --serif: "Atelier Fleur", Georgia, serif;
+  --script: "Atelier Fleur Script", Georgia, serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -14,7 +15,7 @@ body {
   min-height: 100vh; min-height: 100dvh;
   display: flex; flex-direction: column; align-items: stretch;
   background: var(--paper); color: var(--ink);
-  font: 400 18px/1.5 var(--serif);
+  font: 400 20px/1.45 var(--serif);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 
@@ -33,23 +34,23 @@ main { flex: 1 0 auto; width: 100%; display: flex; align-items: center; justify-
 .tag {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 28px; max-width: 100%; padding: 4px 16px; border: 1px solid var(--tag); border-radius: 999px;
-  font: italic 400 14px/1.3 var(--serif); color: var(--ink); text-align: center; text-wrap: balance;
+  font: italic 400 16px/1.3 var(--serif); color: var(--ink); text-align: center; text-wrap: balance;
 }
 
-h1 { font: 400 34px/1.2 var(--serif); margin: 0 0 12px; text-wrap: balance; }
+h1 { font: 400 40px/1.15 var(--serif); margin: 0 0 12px; text-wrap: balance; }
 h1 em { font-style: italic; color: var(--peony); }
-.lead { font-size: 18px; color: var(--ink); margin: 0 auto; max-width: 30em; text-wrap: pretty; }
-.sig { font: italic 400 22px/1.2 var(--serif); color: var(--peony); margin: 24px 0 0; }
+.lead { font-size: 20px; color: var(--ink); margin: 0 auto; max-width: 30em; text-wrap: pretty; }
+.sig { font: 700 32px/1.1 var(--script); color: var(--peony); margin: 24px 0 0; }
 
 /* The welcome poll's box under the thank-you */
 .next { background: var(--paper); border-radius: 18px; padding: 20px 22px 22px; margin: 24px 0 0; text-align: left; }
-.next .k { font: 400 15px/1.3 var(--serif); font-variant: small-caps; letter-spacing: .08em; color: var(--soft); margin: 0 0 6px; }
-.next p { margin: 0 0 16px; font-size: 18px; }
+.next .k { font: 400 16px/1.3 var(--serif); color: var(--soft); margin: 0 0 6px; }
+.next p { margin: 0 0 16px; font-size: 20px; }
 .next .btn { display: table; margin: 0 auto; }
 
 .btn {
   display: inline-block; background: var(--peony); color: var(--paper);
-  font: 400 19px/1.3 var(--serif); text-decoration: none; text-align: center;
+  font: 700 22px/1.2 var(--serif); text-decoration: none; text-align: center;
   padding: 12px 30px; border-radius: 999px; border: 0; cursor: pointer;
 }
 .btn:hover { background: var(--peony-dk); }
@@ -61,18 +62,18 @@ label { display: block; }
 textarea, .other {
   display: block; width: 100%; background: #fff; color: var(--ink);
   border: 1.5px solid var(--pill); border-radius: 16px; outline: none;
-  font: 400 18px/1.5 var(--serif);
+  font: 400 20px/1.45 var(--serif);
 }
 textarea { min-height: 150px; resize: vertical; padding: 12px 16px; }
 .other { padding: 10px 16px; min-height: 48px; }
 textarea:focus, .other:focus { border-color: var(--peony); }
-textarea::placeholder, .other::placeholder { color: var(--soft); opacity: 1; font-style: italic; }
+textarea::placeholder, .other::placeholder { color: var(--soft); opacity: 1; }
 .ql, form > label {
   display: block; padding: 0; margin: 0 0 12px; text-align: left;
-  font: 400 20px/1.35 var(--serif); color: var(--ink);
+  font: 400 23px/1.3 var(--serif); color: var(--ink);
 }
 
-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; padding: 4px 16px 24px; font-size: 14px; }
+footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; padding: 4px 16px 24px; font-size: 16px; }
 footer, footer a { color: var(--soft); text-decoration: none; }
 footer a:hover { text-decoration: underline; }
 
@@ -82,7 +83,7 @@ footer a:hover { text-decoration: underline; }
 @keyframes breathe { 50% { transform: scale(1.1); opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { .wait img { animation: none; } }
 
-.err { margin: 16px 0 0; color: var(--ink); font-size: 15px; font-style: italic; }
+.err { margin: 16px 0 0; color: var(--ink); font-size: 16px; }
 .err button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 
 /* Answer rows: a white pill with the same peony circle for every answer;
@@ -90,9 +91,9 @@ footer a:hover { text-decoration: underline; }
 .picks, .options { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; text-align: left; }
 .pick, .option {
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px;
-  width: 100%; min-height: 50px; margin: 0; padding: 12px 18px;
+  width: 100%; min-height: 52px; margin: 0; padding: 12px 18px;
   background: #fff; color: var(--ink); border: 1.5px solid var(--pill); border-radius: 999px;
-  font: 400 18px/1.35 var(--serif); text-align: left; cursor: pointer;
+  font: 400 20px/1.45 var(--serif); text-align: left; cursor: pointer;
 }
 .pick:hover, .option:hover { border-color: var(--peony); }
 .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
@@ -113,9 +114,9 @@ footer a:hover { text-decoration: underline; }
 .pick span:last-child, .label { position: relative; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
 /* The question, when the page is opened without an answer, and results */
-.kicker { font: 400 15px/1.3 var(--serif); font-variant: small-caps; letter-spacing: .08em; color: var(--soft); margin: 0 0 8px; }
-h1.q { font-size: 24px; margin: 0 0 18px; }
-.note { color: var(--soft); font-size: 15px; margin: 14px 0 0; }
+.kicker { font: 400 16px/1.3 var(--serif); color: var(--soft); margin: 0 0 8px; }
+h1.q { font-size: 23px; line-height: 1.3; margin: 0 0 18px; }
+.note { color: var(--soft); font-size: 16px; margin: 14px 0 0; }
 .results { margin: 24px 0 0; }
 .bar { position: absolute; inset: 0 auto 0 0; background: var(--paper); }
 .pct { position: relative; white-space: nowrap; }
@@ -129,5 +130,6 @@ h1.q { font-size: 24px; margin: 0 0 18px; }
 @media (max-width: 560px) {
   main { padding: 16px 16px 20px; }
   .card { padding: 26px 20px 28px; }
-  h1 { font-size: 28px; }
+  h1 { font-size: 32px; }
+  h1.q { font-size: 23px; }
 }

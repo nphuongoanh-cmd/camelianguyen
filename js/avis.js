@@ -7,8 +7,16 @@
 // Apps Script as the polls.
 (() => {
   const root = document.getElementById('avis');
-  const NB = ' '; // narrow no-break space before ? ! : ;
+  const NB = '<span class="nb">\u202f</span>'; // narrow no-break space before ? ! : ; (HTML)
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fr = s => String(s)
+    .replace(/«[ \u00a0\u202f]*/g, '«\u202f')
+    .replace(/[ \u00a0\u202f]*»/g, '\u202f»')
+    .replace(/[ \u00a0]+([?!;:])/g, '\u202f$1')
+    .replace(/([\p{L}\p{N}’)])([?!;])/gu, '$1\u202f$2')
+    .replace(/([\p{L}\p{N}’)]):(?=\s|$)/gu, '$1\u202f:')
+    .replace(/(\d) (?=€|%|h\b)/g, '$1\u00a0');
+  const txt = s => esc(fr(s)).replace(/[\u202f\u00a0]/g, c => `<span class="nb">${c}</span>`);
   const SHARE_WITH_NAME = 'Oui, avec mon prénom';
 
   const params = new URLSearchParams(location.search);
@@ -63,7 +71,7 @@
     let control = '';
     if (q.type === 'choice') {
       control = `<div class="avis-options">${q.options.map(o => `
-        <button type="button" class="poll-option" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="false"><span class="poll-label">${esc(o)}</span></button>`).join('')}
+        <button type="button" class="poll-option" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="false"><span class="poll-label">${txt(o)}</span></button>`).join('')}
       </div>`;
       if (q.id === 'partage') control += `
         <div class="avis-name" hidden>
@@ -78,8 +86,8 @@
       control = `<textarea class="avis-textarea" data-q="${q.id}" maxlength="2000" rows="4" placeholder="${esc(q.placeholder || '')}" aria-labelledby="avis-q${i}"></textarea>`;
     }
     return `<fieldset class="avis-q" id="q-${q.id}">
-      <legend class="avis-label" id="avis-q${i}">${i + 1} · ${esc(q.label)}</legend>
-      ${q.hint ? `<p class="avis-hint">${esc(q.hint)}</p>` : ''}
+      <legend class="avis-label" id="avis-q${i}">${i + 1} · ${txt(q.label)}</legend>
+      ${q.hint ? `<p class="avis-hint">${txt(q.hint)}</p>` : ''}
       ${control}
       <p class="avis-missing" hidden>Il manque ta réponse ici.</p>
     </fieldset>`;
@@ -103,11 +111,11 @@
 
   function render() {
     root.innerHTML = `
-      <h1>${esc(form.title)}</h1>
-      ${form.intro ? `<p class="avis-intro">${esc(form.intro)}</p>` : ''}
+      <h1>${txt(form.title)}</h1>
+      ${form.intro ? `<p class="avis-intro">${txt(form.intro)}</p>` : ''}
       <form class="avis-form" novalidate>
         ${form.questions.map(question).join('')}
-        <p class="avis-privacy">${esc(form.privacy)} <a href="mailto:${esc(form.contact)}">${esc(form.contact)}</a>.</p>
+        <p class="avis-privacy">${txt(form.privacy)} <a href="mailto:${esc(form.contact)}">${txt(form.contact)}</a>.</p>
         <p class="error" role="alert" hidden>Oups, ton avis n’a pas pu être envoyé. Tu peux réessayer${NB}?</p>
         <button class="btn" type="submit">Envoyer</button>
       </form>`;
@@ -148,7 +156,7 @@
     try {
       await save(values);
       await fontsReady;
-      root.innerHTML = `<h1>Merci pour ton <mark>avis</mark></h1>${form.thanks ? `<p class="hand">${esc(form.thanks)}</p>` : ''}`;
+      root.innerHTML = `<h1>Merci pour ton <mark>avis</mark></h1>${form.thanks ? `<p class="hand">${txt(form.thanks)}</p>` : ''}`;
     } catch {
       root.replaceChildren(...page);
       root.querySelector('.error').hidden = false;

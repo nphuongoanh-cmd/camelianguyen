@@ -10,7 +10,7 @@
 // thank-you message from the Polls tab.
 (() => {
   const root = document.getElementById('poll');
-  const NB = ' '; // narrow no-break space before ? ! : ;
+  const NB = '<span class="nb">\u202f</span>'; // narrow no-break space before ? ! : ; (HTML)
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // French typography for every text shown: a narrow no-break space before
   // ? ! ; : and inside « », so no line ever breaks there.
@@ -19,8 +19,11 @@
     .replace(/[ \u00a0\u202f]*»/g, '\u202f»')
     .replace(/[ \u00a0]+([?!;:])/g, '\u202f$1')
     .replace(/([\p{L}\p{N}’)])([?!;])/gu, '$1\u202f$2')
-    .replace(/([\p{L}\p{N}’)]):(?=\s|$)/gu, '$1\u202f:');
-  const txt = s => esc(fr(s));
+    .replace(/([\p{L}\p{N}’)]):(?=\s|$)/gu, '$1\u202f:')
+    .replace(/(\d) (?=€|%|h\b)/g, '$1\u00a0');
+  // Atelier Fleur's narrow space is too wide: these spaces are drawn in Georgia.
+  const nb = html => html.replace(/[\u202f\u00a0]/g, c => `<span class="nb">${c}</span>`);
+  const txt = s => nb(esc(fr(s)));
   // "Merci, [c’est noté]" -> Merci, <em>c’est noté</em> (italic, deep peony)
   const title = s => txt(s).replace(/\[(.+?)\]/g, '<em>$1</em>');
 
@@ -55,7 +58,7 @@
   // A page is shown in one go once its fonts are ready (2 s at most), so no
   // line changes style after appearing.
   const fontsReady = Promise.race([
-    Promise.all([document.fonts.load('400 18px "EB Garamond"'), document.fonts.load('italic 400 18px "EB Garamond"')]),
+    Promise.all([document.fonts.load('400 20px "Atelier Fleur"'), document.fonts.load('italic 400 20px "Atelier Fleur"'), document.fonts.load('700 22px "Atelier Fleur"'), document.fonts.load('700 32px "Atelier Fleur Script"')]),
     new Promise(done => setTimeout(done, 2000)),
   ]).catch(() => {});
   const waiting = `<div class="wait" role="status" aria-label="Un instant"><img src="assets/papier-pivoine-symbole.png" alt=""></div>`;
