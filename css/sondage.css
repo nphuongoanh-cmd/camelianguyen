@@ -32,8 +32,8 @@ main { flex: 1 0 auto; width: 100%; display: flex; align-items: center; justify-
 .wordmark { display: block; width: 220px; max-width: 100%; height: auto; margin: 10px 0 14px; }
 .tag {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 28px; padding: 0 14px; border: 1px solid var(--tag); border-radius: 999px;
-  font: italic 400 14px/1 var(--serif); color: var(--ink); white-space: nowrap;
+  min-height: 28px; max-width: 100%; padding: 4px 16px; border: 1px solid var(--tag); border-radius: 999px;
+  font: italic 400 14px/1.3 var(--serif); color: var(--ink); text-align: center; text-wrap: balance;
 }
 
 h1 { font: 400 34px/1.2 var(--serif); margin: 0 0 12px; text-wrap: balance; }
@@ -85,7 +85,8 @@ footer a:hover { text-decoration: underline; }
 .err { margin: 16px 0 0; color: var(--ink); font-size: 15px; font-style: italic; }
 .err button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 
-/* Answer rows: a white pill with a peony circle (one choice) or square (several) */
+/* Answer rows: a white pill with the same peony circle for every answer;
+   chosen, it fills with a cream dot (one choice) or a cream tick (several). */
 .picks, .options { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; text-align: left; }
 .pick, .option {
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px;
@@ -99,7 +100,6 @@ footer a:hover { text-decoration: underline; }
   content: ""; position: relative; z-index: 1; flex: none; width: 20px; height: 20px;
   border: 1.5px solid var(--peony); border-radius: 50%; background: #fff;
 }
-.pick input[type=checkbox] + .box { border-radius: 4px; }
 .pick input[type=radio]:checked + .box, .option.mine::before {
   background: radial-gradient(var(--paper) 0 3.5px, var(--peony) 4px); border-color: var(--peony);
 }
